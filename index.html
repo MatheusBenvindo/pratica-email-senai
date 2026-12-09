@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Webmail Fábrica Escola - prática de e-mail SENAI-DF</title>
+<meta name="description" content="Prática de e-mail para a aprendizagem SENAI-DF: um webmail simulado onde o aprendiz recebe tarefas do RH e do supervisor e responde usando acentos, símbolos, atalhos, anexo, Cc, Cco e encaminhar.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%232549A5'/%3E%3Cpath d='M7 10h18v12H7z' fill='none' stroke='white' stroke-width='2'/%3E%3Cpath d='m7 11 9 7 9-7' fill='none' stroke='%23E84910' stroke-width='2'/%3E%3C/svg%3E">
+<style>
+/* IDEIA: o primeiro dia num escritório de fábrica, vivido dentro da caixa de entrada.
+   A correção vem como resposta de quem pediu. Visual de ferramenta de trabalho: claro, denso, IBM Plex. */
+:root{--fundo:#E9EDF2;--painel:#F8FAFC;--linha:#D3DAE3;--tinta:#18212F;--suave:#566173;--azul:#2549A5;--azulc:#DCE6F7;--lar:#E84910;--ok:#1E6B3A;--okc:#E2F2E7;--err:#A52A1C;--errc:#FBE7E3;--mono:"IBM Plex Mono",Consolas,monospace}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--fundo);color:var(--tinta);font:15px/1.5 "IBM Plex Sans","Segoe UI",system-ui,sans-serif}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:1px solid var(--linha);background:var(--painel);border-radius:6px;padding:7px 14px;font-weight:600;min-height:36px}
+button:hover{border-color:#9AA6B8}
+button:focus-visible,input:focus-visible,textarea:focus-visible,.item:focus-visible{outline:2px solid var(--lar);outline-offset:1px}
+.prim{background:var(--azul);border-color:var(--azul);color:#F8FAFC}.prim:hover{background:#1D3C8C}
+.lar{background:var(--lar);border-color:var(--lar);color:#FFF8F4}
+svg.i{width:18px;height:18px;flex:none;vertical-align:-4px}
+kbd{font:500 12px var(--mono);border:1px solid var(--linha);border-bottom-width:2px;border-radius:4px;padding:0 5px;background:#fff}
+
+/* topo */
+.topo{height:56px;background:#14213D;color:#E8EDF5;display:flex;align-items:center;gap:18px;padding:0 18px}
+.topo img{height:24px}
+.topo .marca{font-weight:600;font-size:15px;padding-left:16px;border-left:1px solid #34456B}
+.topo .marca span{color:#9FB0CC;font-weight:400}
+.topo .eu{margin-left:auto;display:flex;align-items:center;gap:14px;font-size:13px;color:#C8D3E6}
+.topo .eu b{font-family:var(--mono);font-weight:500;color:#F8FAFC}
+.topo button{background:#22335A;border-color:#34456B;color:#F8FAFC;min-height:32px;padding:4px 12px}
+.prog{display:flex;align-items:center;gap:8px}
+.prog i{display:block;width:120px;height:6px;background:#2C3D63;border-radius:3px;overflow:hidden}
+.prog i b{display:block;height:100%;background:var(--lar);width:0;transition:width .4s}
+
+/* app */
+.app{display:grid;grid-template-columns:220px 360px 1fr;height:calc(100vh - 56px)}
+.lateral{padding:14px 12px;display:flex;flex-direction:column;gap:4px;border-right:1px solid var(--linha)}
+.lateral .escrever{display:flex;gap:8px;align-items:center;justify-content:center;margin-bottom:12px;min-height:44px}
+.pasta{display:flex;justify-content:space-between;align-items:center;border:0;background:transparent;text-align:left;padding:6px 10px;border-radius:6px;font-weight:500;min-height:34px}
+.pasta.on{background:var(--azulc);color:#1D3C8C;font-weight:700}
+.pasta em{font-style:normal;font-size:12px;font-weight:700}
+.tarefa{margin-top:16px;border:1px solid var(--linha);border-left:4px solid var(--lar);border-radius:6px;background:var(--painel);padding:10px 12px;font-size:13px}
+.tarefa h4{margin:0 0 4px;font-size:13px;color:var(--suave);font-weight:600}
+.tarefa p{margin:0;font-weight:600}
+.teclas{margin-top:12px;font-size:12px;color:var(--suave)}
+.teclas h4{margin:0 0 6px;font-size:13px;color:var(--tinta)}
+.teclas div{display:flex;justify-content:space-between;gap:6px;padding:3px 0;border-bottom:1px dashed var(--linha)}
+
+.lista{background:var(--painel);border-right:1px solid var(--linha);overflow-y:auto}
+.lista h3{margin:0;padding:14px 16px 8px;font-size:15px}
+.item{display:block;width:100%;text-align:left;border:0;border-bottom:1px solid var(--linha);border-radius:0;background:transparent;padding:10px 16px;font-weight:400;min-height:0}
+.item .l1{display:flex;justify-content:space-between;gap:8px;font-size:14px}
+.item .l2{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.item .l3{font-size:13px;color:var(--suave);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.item.nova .l1 b,.item.nova .l2{font-weight:700}
+.item.nova{box-shadow:inset 4px 0 0 var(--azul)}
+.item.sel{background:var(--azulc)}
+.item .tag{font-size:11px;font-weight:700;border-radius:3px;padding:0 5px;margin-left:6px}
+.tag.t{background:#FFE6D9;color:#8E2C08}.tag.ok{background:var(--okc);color:var(--ok)}.tag.dv{background:var(--errc);color:var(--err)}
+.vazio{padding:24px 16px;color:var(--suave)}
+
+.leitura{overflow-y:auto;padding:22px 28px 120px;background:#FDFEFE}
+.leitura h1{font-size:22px;margin:0 0 10px;line-height:1.25}
+.meta{display:flex;justify-content:space-between;gap:12px;border-bottom:1px solid var(--linha);padding-bottom:10px;margin-bottom:14px;font-size:14px}
+.meta .de b{display:block}
+.meta .de span{font-family:var(--mono);font-size:12.5px;color:var(--suave)}
+.acoes{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 16px}
+.corpo{max-width:680px;font-size:15px}
+.corpo p{margin:0 0 10px}
+.corpo .pedido{border:1px solid var(--linha);border-left:4px solid var(--azul);background:var(--painel);border-radius:6px;padding:10px 14px;margin:12px 0}
+.corpo .pedido b{color:#1D3C8C}
+.corpo code{font-family:var(--mono);background:#EEF2F7;border:1px solid var(--linha);border-radius:4px;padding:1px 6px;user-select:all}
+.corpo a.golpe{color:#1D57C8;text-decoration:underline;cursor:pointer}
+.corpo ul{margin:0 0 10px;padding-left:22px}
+.retorno{border-radius:6px;padding:10px 14px;margin:10px 0;font-weight:600}
+.retorno.ok{background:var(--okc);color:var(--ok)}.retorno.dv{background:var(--errc);color:var(--err)}
+.retorno ul{margin:6px 0 0;font-weight:500}
+.boas{max-width:640px;color:var(--suave);padding-top:40px}
+.boas h1{color:var(--tinta)}
+
+/* redigir */
+.redigir{position:fixed;right:24px;bottom:0;width:min(640px,calc(100vw - 32px));background:#FDFEFE;border:1px solid #9AA6B8;border-bottom:0;border-radius:10px 10px 0 0;box-shadow:0 -6px 24px rgba(20,33,61,.18);display:none;flex-direction:column;z-index:20;max-height:calc(100vh - 70px)}
+.redigir.on{display:flex}
+.rtit{display:flex;justify-content:space-between;align-items:center;background:#14213D;color:#F8FAFC;border-radius:10px 10px 0 0;padding:8px 14px;font-weight:600;font-size:14px}
+.rtit button{background:transparent;border:0;color:#F8FAFC;min-height:28px;padding:0 6px}
+.campo{display:flex;align-items:center;gap:8px;border-bottom:1px solid var(--linha);padding:0 14px}
+.campo label{font-size:13px;color:var(--suave);width:58px;flex:none}
+.campo input{flex:1;border:0;background:transparent;padding:9px 0;font-family:var(--mono);font-size:13.5px}
+.campo input.ass{font-family:inherit;font-size:15px}
+.campo input:focus{outline:none}
+.campo .ccb{border:0;background:transparent;font-size:13px;color:var(--suave);min-height:28px;padding:0 4px}
+.redigir textarea{border:0;resize:none;min-height:190px;padding:12px 14px;font-size:15px;line-height:1.55;background:transparent}
+.redigir textarea:focus{outline:none}
+.orig{margin:0 14px 8px;border-left:3px solid var(--linha);padding-left:10px;font-size:13px;color:var(--suave);max-height:90px;overflow:hidden}
+.anexos{display:flex;gap:6px;flex-wrap:wrap;padding:0 14px}
+.anexos span{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--linha);background:var(--painel);border-radius:5px;padding:3px 8px;font-size:13px}
+.anexos span button{border:0;background:transparent;min-height:20px;padding:0 2px;color:var(--suave)}
+.rbar{display:flex;align-items:center;gap:8px;padding:10px 14px;border-top:1px solid var(--linha)}
+.rbar .dica{margin-left:auto;font-size:12px;color:var(--suave)}
+
+/* janelas */
+.veu{position:fixed;inset:0;background:rgba(20,33,61,.55);display:none;align-items:center;justify-content:center;z-index:40;padding:16px}
+.veu.on{display:flex}
+.jan{background:#FDFEFE;border-radius:10px;max-width:640px;width:100%;max-height:calc(100vh - 32px);overflow:auto;box-shadow:0 20px 50px rgba(0,0,0,.3)}
+.jan .jt{padding:14px 18px;border-bottom:1px solid var(--linha);font-weight:700;display:flex;justify-content:space-between;align-items:center}
+.jan .jc{padding:16px 18px}
+.jan .jr{padding:12px 18px;border-top:1px solid var(--linha);display:flex;gap:8px;justify-content:flex-end}
+.exp{display:grid;grid-template-columns:150px 1fr;border:1px solid var(--linha);border-radius:6px;min-height:240px}
+.exp .nav{border-right:1px solid var(--linha);padding:6px}
+.exp .nav button{display:block;width:100%;text-align:left;border:0;background:transparent;min-height:30px;padding:2px 8px;font-weight:500}
+.exp .nav button.on{background:var(--azulc);font-weight:700}
+.exp .cam{grid-column:1/-1;border-bottom:1px solid var(--linha);padding:6px 10px;font-family:var(--mono);font-size:12.5px;color:var(--suave)}
+.exp .arqs{padding:6px}
+.exp .arqs div{display:flex;align-items:center;gap:8px;padding:5px 8px;border-radius:4px;cursor:default;user-select:none;font-size:14px}
+.exp .arqs div:hover{background:#EEF2F7}.exp .arqs div.sel{background:var(--azulc)}
+.login{max-width:460px}
+.login .jc label{display:block;font-weight:600;margin:12px 0 4px}
+.login input{width:100%;border:1px solid var(--linha);border-radius:6px;padding:9px 12px;background:#fff}
+.login .tur{display:flex;gap:8px}
+.login .tur button.on{background:var(--azul);border-color:var(--azul);color:#F8FAFC}
+.endereco{font-family:var(--mono);background:#EEF2F7;border-radius:6px;padding:8px 12px;margin-top:12px;font-size:13.5px}
+.aviso{position:fixed;left:50%;top:70px;transform:translateX(-50%);background:#14213D;color:#F8FAFC;padding:10px 18px;border-radius:6px;z-index:50;font-weight:600;display:none}
+.aviso.on{display:block;animation:desce .3s ease-out}
+@keyframes desce{from{transform:translate(-50%,-14px);opacity:0}}
+.rel table{border-collapse:collapse;width:100%;font-size:14px}
+.rel td,.rel th{border-bottom:1px solid var(--linha);padding:6px 8px;text-align:left;vertical-align:top}
+.nota{font-size:40px;font-weight:700;color:var(--azul)}
+.folha{display:none}
+@media (max-width:1000px){.app{grid-template-columns:1fr;height:auto}.lateral{border-right:0;border-bottom:1px solid var(--linha)}.lista{max-height:320px}.topo .marca span,.prog i{display:none}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media print{
+ @page{size:A4;margin:13mm 13mm 12mm}
+ body{background:#fff;font-size:10pt;color:#18212F}
+ .topo,.app,.redigir,.veu,.aviso{display:none!important}
+ .folha{display:block}
+ .fcab{display:flex;align-items:center;gap:12px;border-bottom:3px solid #2549A5;padding-bottom:8px}
+ .fcab img{height:30px}.fcab b{display:block;font-size:11pt}.fcab span{font-size:9pt;color:#566173}
+ .folha h1{font-size:18pt;margin:10px 0 2px;color:#14213D}
+ .folha .sub{margin:0 0 8px;color:#566173}
+ .folha table{width:100%;border-collapse:collapse;margin:6px 0}
+ .folha th,.folha td{border:1px solid #AEB8CA;padding:4px 6px;text-align:left;vertical-align:top}
+ .folha thead th{background:#2549A5;color:#fff}
+ .folha .dados th{background:#EEF2F7;width:17%}
+ .folha h2{font-size:12pt;margin:12px 0 4px;color:#2549A5}
+ .em{border:1px solid #AEB8CA;border-left:4px solid #2549A5;padding:5px 8px;margin:0 0 6px;break-inside:avoid}
+ .em .h{font-family:"IBM Plex Mono",monospace;font-size:8.5pt;color:#566173}
+ .em .b{white-space:pre-wrap;margin-top:3px}
+ *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+</style>
+</head>
+<body>
+<header class="topo"><img src="assets/senai-branco.png" alt="SENAI"><div class="marca">Webmail Fábrica Escola <span>prática de e-mail da aprendizagem</span></div>
+<div class="eu"><span class="prog" title="Tarefas concluídas"><span id="pt">0 de 9 tarefas</span><i><b id="pb"></b></i></span><b id="meu"></b><button id="brel">Relatório</button></div></header>
+<div class="app">
+ <aside class="lateral">
+  <button class="lar escrever" id="bnovo"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20l4-1 11-11-3-3L5 16z"/></svg> Escrever</button>
+  <button class="pasta on" data-p="entrada">Caixa de entrada <em id="nn"></em></button>
+  <button class="pasta" data-p="enviados">Enviados <em id="ne"></em></button>
+  <div class="tarefa" id="tarefa"></div>
+  <div class="teclas"><h4>Teclas que você vai usar</h4>
+   <div><span>ã õ</span><span><kbd>~</kbd> depois a letra</span></div>
+   <div><span>é á</span><span><kbd>´</kbd> depois a letra</span></div>
+   <div><span>à (crase)</span><span><kbd>Shift</kbd>+<kbd>´</kbd> e <kbd>a</kbd></span></div>
+   <div><span>ç</span><span>tecla <kbd>ç</kbd></span></div>
+   <div><span>@ # $ %</span><span><kbd>Shift</kbd>+<kbd>2</kbd> a <kbd>5</kbd></span></div>
+   <div><span>/</span><span>teclado numérico</span></div>
+   <div><span>copiar / colar</span><span><kbd>Ctrl</kbd>+<kbd>C</kbd> / <kbd>V</kbd></span></div>
+   <div><span>desfazer</span><span><kbd>Ctrl</kbd>+<kbd>Z</kbd></span></div>
+   <div><span>enviar</span><span><kbd>Ctrl</kbd>+<kbd>Enter</kbd></span></div>
+  </div>
+ </aside>
+ <section class="lista" aria-label="Mensagens"><h3 id="lt">Caixa de entrada</h3><div id="itens"></div></section>
+ <main class="leitura" id="ler"></main>
+</div>
+
+<div class="redigir" id="red" role="dialog" aria-label="Nova mensagem">
+ <div class="rtit"><span id="rtit">Nova mensagem</span><button id="rx" aria-label="Fechar">✕</button></div>
+ <div class="campo"><label for="fpara">Para</label><input id="fpara" autocomplete="off" spellcheck="false"><button class="ccb" id="bcc">Cc Cco</button></div>
+ <div class="campo" id="lcc" hidden><label for="fcc">Cc</label><input id="fcc" autocomplete="off" spellcheck="false"></div>
+ <div class="campo" id="lcco" hidden><label for="fcco">Cco</label><input id="fcco" autocomplete="off" spellcheck="false"></div>
+ <div class="campo"><label for="fass">Assunto</label><input id="fass" class="ass" autocomplete="off"></div>
+ <textarea id="fcorpo" aria-label="Mensagem" spellcheck="true"></textarea>
+ <div class="anexos" id="fanx"></div>
+ <div class="orig" id="forig" hidden></div>
+ <div class="rbar"><button class="prim" id="benv">Enviar</button><button id="banx"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 11.5 12.5 20a5 5 0 0 1-7-7l9-9a3.3 3.3 0 0 1 4.7 4.7l-9 9a1.7 1.7 0 0 1-2.4-2.4l8.3-8.3"/></svg> Anexar</button><span class="dica">Vários endereços: separe com vírgula</span></div>
+</div>
+
+<div class="veu" id="veu"><div class="jan" id="jan"></div></div>
+<div class="aviso" id="aviso" role="status"></div>
+<section class="folha" id="folha" aria-hidden="true"></section>
+
+<script>
+{
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const sem=t=>String(t||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
+const DOM='fabricaescola.ind.br';
+const hora=t=>new Date(t).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});
+const lista=v=>String(v||'').split(/[,;\s]+/).map(x=>x.trim().toLowerCase()).filter(Boolean);
+let S=null;try{S=JSON.parse(localStorage.getItem('webmail-pratica')||'null')}catch(e){}
+const salva=()=>{try{localStorage.setItem('webmail-pratica',JSON.stringify(S))}catch(e){}};
+let actx=null;function som(f=[660,880]){try{actx=actx||new AudioContext();f.forEach((h,i)=>{const o=actx.createOscillator(),g=actx.createGain();o.frequency.value=h;const t=actx.currentTime+i*.09;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.06,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+.18);o.connect(g).connect(actx.destination);o.start(t);o.stop(t+.2)})}catch(e){}}
+function aviso(t){const a=$('#aviso');a.textContent=t;a.classList.remove('on');void a.offsetWidth;a.classList.add('on');clearTimeout(a._t);a._t=setTimeout(()=>a.classList.remove('on'),3200)}
+
+// ---------- pessoas ----------
+const P={carla:['Carla Mendes (RH)','carla.rh@'+DOM],marcos:['Marcos Lima (Supervisor de Produção)','marcos.producao@'+DOM],fin:['Financeiro','financeiro@'+DOM],ju:['Juliana Rocha (Qualidade)','juliana.qualidade@'+DOM],golpe:['Banco Seguro','seguranca@banco-seguro-premios.net'],pedro:['Pedro Alves (Almoxarifado)','pedro.almoxarifado@'+DOM],compras:['Compras','compras@'+DOM]};
+const saud=b=>/(^|\s)(bom dia|boa tarde|boa noite|ola|oi|prezad[oa]s?|caro|cara)\b/.test(sem(b));
+const desp=b=>/(atenciosamente|obrigad|abracos?|att\b|grato|grata|cordialmente|ate mais|fico a disposicao)/.test(sem(b));
+function estrutura(m,f){if(!saud(m.corpo))f.push('Comece com uma saudação: “Bom dia, …” ou “Olá, …”.');if(!desp(m.corpo))f.push('Termine com uma despedida: “Atenciosamente,” ou “Obrigado(a),” e o seu nome.')}
+const primeiro=()=>S.nome.split(' ')[0];
+
+// ---------- tarefas ----------
+const T=[
+{id:'t1',quem:'carla',ass:'Boas-vindas à Fábrica Escola',pratica:'Responder; acento com til',
+ corpo:()=>`<p>Olá, ${esc(primeiro())}!</p><p>Seja bem-vindo(a) à Fábrica Escola. Para terminar o seu cadastro, preciso de uma resposta sua.</p><div class="pedido"><b>O que fazer:</b> clique em <b>Responder</b> e escreva o seu <b>nome completo</b> e o seu <b>turno</b> (manhã ou tarde). Escreva com acento!</div><p>Atenciosamente,<br>Carla Mendes<br>Recursos Humanos</p>`,
+ tarefa:'Responda à Carla com o seu nome completo e o seu turno.',
+ checa(m,f){if(m.modo!=='resposta')f.push('Use o botão Responder, dentro do e-mail da Carla.');if(!m.ass.toLowerCase().startsWith('re:'))f.push('O assunto de uma resposta começa com “Re:”. Não apague.');
+  const b=sem(m.corpo);S.nome.split(' ').forEach(p=>{if(p.length>2&&!b.includes(sem(p)))f.push('Faltou o seu nome completo: “'+S.nome+'”.')});
+  const t=S.turma==='Manhã'?'manhã':'tarde';if(!m.corpo.toLowerCase().includes(t))f.push(sem(m.corpo).includes(sem(t))?'Faltou o acento: escreva “manhã”, com til (tecla ~ e depois a).':'Faltou o seu turno: '+t+'.');
+  estrutura(m,f)}},
+{id:'t2',quem:'marcos',ass:'Pedido de material para a produção',pratica:'Novo e-mail; Cc; números',
+ corpo:()=>`<p>Bom dia, ${esc(primeiro())}.</p><p>Preciso que você faça um pedido para o setor de Compras.</p><div class="pedido"><b>O que fazer:</b> clique em <b>Escrever</b> (e-mail novo).<ul><li><b>Para:</b> <code>compras@${DOM}</code></li><li><b>Cc:</b> eu, <code>marcos.producao@${DOM}</code></li><li><b>Assunto:</b> Pedido de material - Produção</li><li><b>Itens:</b> 3 caixas de clipes, 2 resmas de papel A4 e 1 grampeador.</li></ul></div><p>Obrigado,<br>Marcos</p>`,
+ tarefa:'Escreva para Compras com o Marcos em cópia (Cc).',
+ checa(m,f){if(m.modo!=='novo')f.push('Este é um e-mail novo: use o botão Escrever.');if(!m.para.includes('compras@'+DOM))f.push('No Para vai: compras@'+DOM+'.');if(!m.cc.includes('marcos.producao@'+DOM))f.push(m.para.includes('marcos.producao@'+DOM)?'O Marcos vai em Cc (cópia), não no Para. Clique em “Cc Cco”.':'Faltou o Marcos em Cc: clique em “Cc Cco”.');
+  if(!sem(m.ass).includes('pedido de material'))f.push('O assunto deve ser: Pedido de material - Produção.');
+  const b=sem(m.corpo);[['3','clipes'],['2','papel'],['1','grampeador']].forEach(([n,i])=>{if(!b.includes(i)||!b.includes(n))f.push('Faltou o item: '+n+' '+i+'.')});if(!/a4/.test(b))f.push('Faltou o tamanho do papel: A4.');estrutura(m,f)}},
+{id:'t3',quem:'fin',ass:'Reembolso do táxi',pratica:'Símbolos R$ e %; acento agudo',
+ corpo:()=>`<p>Olá, ${esc(primeiro())}.</p><p>Precisamos que você confirme o valor do seu reembolso.</p><div class="pedido"><b>O que fazer:</b> clique em <b>Responder</b> e escreva exatamente esta frase:<br><br><b>O valor do reembolso é R$ 45,90, com 12% de desconto no próximo mês.</b></div><p>Atenciosamente,<br>Setor Financeiro</p>`,
+ tarefa:'Responda ao Financeiro com a frase do reembolso.',
+ checa(m,f){if(m.modo!=='resposta')f.push('Use o botão Responder.');const c=m.corpo;
+  if(!c.includes('R$ 45,90'))f.push(c.includes('45,90')?'Escreva o símbolo do real: R$ (Shift+R e Shift+4) com espaço antes do 45,90.':c.includes('45.90')?'No Brasil a vírgula separa os centavos: 45,90.':'Faltou o valor: R$ 45,90.');
+  if(!c.includes('12%'))f.push('Faltou o 12% (Shift+5 para o %).');if(!c.includes('reembolso é'))f.push('Faltou o acento em “é” (tecla ´ e depois e).');if(!c.includes('próximo mês'))f.push('Confira os acentos de “próximo mês”.');estrutura(m,f)}},
+{id:'t4',quem:'ju',ass:'Lote com defeito - copie o código',pratica:'Copiar e colar (Ctrl+C, Ctrl+V); símbolos',
+ corpo:()=>`<p>Oi, ${esc(primeiro())}.</p><p>Encontramos um defeito no lote abaixo. O código é comprido e ninguém pode errar uma letra.</p><p>Código do lote: <code id="lote">LT-2026/12#0473-B</code></p><div class="pedido"><b>O que fazer:</b> selecione o código com o mouse (arraste por cima), aperte <kbd>Ctrl</kbd>+<kbd>C</kbd>, clique em <b>Responder</b> e cole na mensagem com <kbd>Ctrl</kbd>+<kbd>V</kbd>. Escreva uma frase dizendo que recebeu.</div><p>Obrigada,<br>Juliana</p>`,
+ tarefa:'Copie o código do lote e cole na resposta para a Juliana.',
+ checa(m,f){if(m.modo!=='resposta')f.push('Use o botão Responder.');if(!m.corpo.includes('LT-2026/12#0473-B'))f.push('O código do lote não está certo na mensagem. Copie de novo do e-mail.');else if(!m.colou)f.push('Desta vez é para colar com Ctrl+V, não digitar. Apague o código e cole.');estrutura(m,f)}},
+{id:'t5',quem:'golpe',ass:'URGENTE: sua conta será bloqueada hoje!',pratica:'Reconhecer golpe (phishing)',golpe:true,
+ corpo:()=>`<p>Prezado cliente,</p><p>Detectamos um acesso estranho na sua conta. <b>Se você não confirmar seus dados em 1 hora, sua conta será BLOQUEADA.</b></p><p>Clique aqui e informe sua senha e o código do cartão: <a class="golpe" id="lgolpe">www.banco-seguro-premios.net/confirmar-senha</a></p><p>Equipe de Segurança</p>`,
+ tarefa:'Olhe bem este e-mail antes de fazer qualquer coisa.'},
+{id:'t6',quem:'marcos',ass:'Relatório de estoque de novembro',pratica:'Anexo; achar arquivo na pasta certa',
+ corpo:()=>`<p>${esc(primeiro())}, bom dia.</p><p>A diretoria pediu o relatório de estoque de novembro.</p><div class="pedido"><b>O que fazer:</b> clique em <b>Responder</b>, escreva uma frase avisando que o arquivo vai em anexo e clique em <b>Anexar</b>. O arquivo está em <b>Documentos › Estoque</b>. Cuidado: tem o de outubro também.</div><p>Valeu,<br>Marcos</p>`,
+ tarefa:'Responda ao Marcos com o relatório de novembro em anexo.',
+ checa(m,f){if(m.modo!=='resposta')f.push('Use o botão Responder.');const a=m.anexos;
+  if(!a.length)f.push('Você esqueceu o anexo! Clique em Anexar e procure em Documentos › Estoque.');else{if(!a.includes('relatorio-estoque-novembro.xlsx'))f.push(a.includes('relatorio-estoque-outubro.xlsx')?'Você anexou o relatório de OUTUBRO. O pedido é o de novembro.':'O arquivo anexado não é o relatório de novembro.');if(a.length>1)f.push('Anexe só o arquivo pedido. Tire os outros (botão ✕ no anexo).')}
+  if(!/anexo/.test(sem(m.corpo)))f.push('Avise no texto: “Segue em anexo o relatório…”.');estrutura(m,f)}},
+{id:'t7',quem:'carla',ass:'Aviso: horário do refeitório na sexta',pratica:'Encaminhar com recado',
+ corpo:()=>`<p>Pessoal,</p><p>Na sexta-feira o refeitório vai fechar às 13h30 por causa da dedetização.</p><div class="pedido"><b>O que fazer:</b> o Pedro do almoxarifado não recebeu este aviso. Clique em <b>Encaminhar</b>, coloque <code>pedro.almoxarifado@${DOM}</code> no Para e escreva uma linha explicando para ele.</div><p>Carla<br>RH</p>`,
+ tarefa:'Encaminhe o aviso do refeitório para o Pedro, com um recado.',
+ checa(m,f){if(m.modo!=='encaminhar')f.push('Use o botão Encaminhar, dentro do e-mail da Carla.');if(!m.para.includes('pedro.almoxarifado@'+DOM))f.push('No Para vai: pedro.almoxarifado@'+DOM+'.');if(!m.ass.toLowerCase().startsWith('enc:'))f.push('O assunto de um encaminhamento começa com “Enc:”. Não apague.');if(m.corpo.trim().length<15)f.push('Escreva um recado para o Pedro antes do aviso. Ex.: “Pedro, segue o aviso do RH sobre o refeitório.”');if(!saud(m.corpo))f.push('Comece o recado chamando o Pedro: “Olá, Pedro” ou “Pedro,”.')}},
+{id:'t8',quem:'marcos',ass:'Comunicado aos fornecedores (use Cco)',pratica:'Cco; vários destinatários; datas',
+ corpo:()=>`<p>${esc(primeiro())},</p><p>Preciso avisar os três fornecedores, mas um <b>não pode ver</b> o e-mail do outro.</p><div class="pedido"><b>O que fazer:</b> clique em <b>Escrever</b>.<ul><li><b>Para:</b> o seu próprio e-mail</li><li><b>Cco:</b> <code>forn.alfa@empresa-alfa.com.br</code>, <code>forn.beta@empresa-beta.com.br</code>, <code>forn.gama@empresa-gama.com.br</code></li><li><b>Assunto:</b> Inventário de fim de ano</li><li><b>Texto:</b> avise que a fábrica fará inventário nos dias 29 e 30/12 e não receberá entregas.</li></ul></div><p>Marcos</p>`,
+ tarefa:'Avise os 3 fornecedores usando Cco.',
+ checa(m,f){if(m.modo!=='novo')f.push('Este é um e-mail novo: use Escrever.');if(!m.para.includes(S.email))f.push('No Para vai o seu próprio e-mail: '+S.email+'.');const F=['forn.alfa@empresa-alfa.com.br','forn.beta@empresa-beta.com.br','forn.gama@empresa-gama.com.br'];
+  const visiveis=F.filter(x=>m.para.includes(x)||m.cc.includes(x));if(visiveis.length)f.push('Os fornecedores estão aparecendo para todo mundo. Tire do Para/Cc e coloque no Cco.');const falta=F.filter(x=>!m.cco.includes(x));if(falta.length&&!visiveis.length)f.push('Faltou no Cco: '+falta.join(', ')+'.');
+  if(!sem(m.ass).includes('inventario'))f.push('O assunto deve ser: Inventário de fim de ano.');if(!m.corpo.includes('29 e 30/12'))f.push('Escreva as datas assim: 29 e 30/12 (a barra está no teclado numérico).');if(!/entrega/.test(sem(m.corpo)))f.push('Avise que a fábrica não receberá entregas.');estrutura(m,f)}},
+{id:'t9',quem:'ju',ass:'Revise o comunicado antes de mandar',pratica:'Revisão: acentos, crase, maiúsculas',
+ rascunho:'a reuniao de sexta sera as 9h na sala de treinamento. tragam caneta e caderno.',
+ corpo:()=>`<p>${esc(primeiro())},</p><p>Escrevi o comunicado com pressa e saiu cheio de erro.</p><div class="pedido"><b>O que fazer:</b> clique em <b>Responder</b>. O meu texto já vai aparecer na mensagem: <b>corrija os erros</b> usando as setas, o <kbd>Backspace</kbd> e os acentos. Não apague tudo! Deve ficar assim:<br><br><b>A reunião de sexta será às 9h na sala de treinamento. Tragam caneta e caderno.</b></div><p>Juliana</p>`,
+ tarefa:'Corrija o comunicado da Juliana e responda.',
+ checa(m,f){if(m.modo!=='resposta')f.push('Use o botão Responder.');const c=m.corpo;
+  if(!c.includes('A reunião de sexta será às 9h na sala de treinamento. Tragam caneta e caderno.')){if(!c.includes('reunião'))f.push('“reunião” tem til no a.');if(!c.includes('será'))f.push('“será” tem acento no a.');if(!c.includes('às 9h'))f.push('“às 9h” tem crase: Shift+´ e depois a.');if(!/^A reuni|\bA reuni/.test(c))f.push('A frase começa com letra maiúscula: “A reunião”.');if(!c.includes('Tragam'))f.push('“Tragam” começa com maiúscula, depois do ponto.');if(!f.length)f.push('Ainda tem diferença. Compare com o texto do e-mail.')}}}
+];
+const RET={
+ ok:{t1:'Cadastro concluído. Bem-vindo(a) à equipe!',t2:'Pedido recebido pelo Compras. Ótimo uso do Cc!',t3:'Valor confirmado. Obrigado.',t4:'Código certinho. Copiar e colar evita erro!',t5:'Você denunciou o golpe. Banco nenhum pede senha por e-mail.',t6:'Recebi o relatório certo. Valeu!',t7:'O Pedro recebeu o aviso. Obrigada!',t8:'Fornecedores avisados, sem ninguém ver o e-mail do outro.',t9:'Comunicado perfeito. Pode mandar para todos!'}};
+
+// ---------- estado ----------
+function novaMsg(o){return Object.assign({id:'m'+Date.now()+Math.random().toString(36).slice(2,6),t:Date.now(),lida:false},o)}
+function chegaTarefa(i){const k=T[i];S.inbox.unshift(novaMsg({tipo:'tarefa',task:k.id,de:P[k.quem],ass:k.ass}));S.atual=i;salva()}
+function feito(){return T.filter(k=>S.done[k.id]).length}
+
+// ---------- login ----------
+function login(){abre(`<div class="login"><div class="jt">Entrar no Webmail Fábrica Escola</div><div class="jc">
+ <p style="margin:0">Hoje é o seu primeiro dia no escritório da <b>Fábrica Escola</b>. As tarefas vão chegar por e-mail. Resolva cada uma escrevendo e-mails de verdade. Se faltar alguma coisa, quem pediu responde dizendo o quê.</p>
+ <label for="lnm">Seu nome completo</label><input id="lnm" maxlength="50" autocomplete="off" placeholder="Ex.: Ana Souza">
+ <label>Sua turma</label><div class="tur"><button data-t="Manhã">APB.035.008, manhã</button><button data-t="Tarde">APB.035.009, tarde</button></div>
+ <div class="endereco" id="lend">Seu e-mail: …@${DOM}</div></div><div class="jr"><button class="prim" id="lgo" disabled>Entrar</button></div></div>`);
+ let tur='';const nm=$('#lnm');const end=()=>{const p=sem(nm.value).replace(/[^a-z ]/g,'').trim().split(/\s+/).filter(Boolean);return p.length>=2?p[0]+'.'+p[p.length-1]+'@'+DOM:''};
+ const at=()=>{const e=end();$('#lend').textContent='Seu e-mail: '+(e||'…@'+DOM);$('#lgo').disabled=!(e&&tur)};
+ nm.oninput=at;$$('.tur button').forEach(b=>b.onclick=()=>{tur=b.dataset.t;$$('.tur button').forEach(x=>x.classList.toggle('on',x===b));at()});
+ $('#lgo').onclick=()=>{S={nome:nm.value.trim().replace(/\s+/g,' '),turma:tur,email:end(),t0:Date.now(),inbox:[],sent:[],done:{},dev:{},atual:0,teclas:0,apagou:0,pasta:'entrada',sel:null};chegaTarefa(0);salva();fecha();tudo();aviso('Novo e-mail de Carla Mendes (RH)');som()};nm.focus()}
+
+// ---------- telas ----------
+function tudo(){$('#meu').textContent=S.email;const n=feito();$('#pt').textContent=n+' de '+T.length+' tarefas';$('#pb').style.width=(n/T.length*100)+'%';
+ const nl=S.inbox.filter(m=>!m.lida).length;$('#nn').textContent=nl||'';$('#ne').textContent=S.sent.length||'';
+ $$('.pasta').forEach(b=>b.classList.toggle('on',b.dataset.p===S.pasta));
+ const k=T[S.atual];$('#tarefa').innerHTML=n>=T.length?'<h4>Tudo pronto</h4><p>Você terminou as 9 tarefas. Clique em Relatório e salve o PDF.</p>':`<h4>Tarefa ${S.atual+1} de ${T.length}</h4><p>${esc(k.tarefa)}</p>`;
+ lista_();ler()}
+function lista_(){const ent=S.pasta==='entrada';$('#lt').textContent=ent?'Caixa de entrada':'Enviados';const L=ent?S.inbox:S.sent.slice().reverse();
+ $('#itens').innerHTML=L.length?L.map(m=>{const tag=m.tipo==='tarefa'?(S.done[m.task]?'<span class="tag ok">feita</span>':'<span class="tag t">tarefa</span>'):m.tipo==='dev'?'<span class="tag dv">devolvido</span>':m.tipo==='ok'?'<span class="tag ok">ok</span>':'';
+  return `<button class="item ${!m.lida&&ent?'nova':''} ${S.sel===m.id?'sel':''}" data-id="${m.id}"><div class="l1"><b>${esc(ent?m.de[0]:'Para: '+m.para.join(', '))}</b><span>${hora(m.t)}</span></div><div class="l2">${esc(m.ass)}${tag}</div><div class="l3">${esc(ent?(m.prev||''):m.corpo.slice(0,80))}</div></button>`}).join(''):'<p class="vazio">Nada por aqui ainda.</p>';
+ $$('.item').forEach(b=>b.onclick=()=>{S.sel=b.dataset.id;const m=(ent?S.inbox:S.sent).find(x=>x.id===S.sel);if(m)m.lida=true;salva();tudo()})}
+function ler(){const ent=S.pasta==='entrada';const m=(ent?S.inbox:S.sent).find(x=>x.id===S.sel);
+ if(!m){$('#ler').innerHTML=`<div class="boas"><h1>Olá, ${esc(primeiro())}.</h1><p>Clique num e-mail da lista para ler. As tarefas chegam uma de cada vez: quando você resolver uma, chega a próxima.</p><p>Dica: deixe os dedos na fileira do meio e use as teclas da coluna da esquerda.</p></div>`;return}
+ if(!ent){$('#ler').innerHTML=`<h1>${esc(m.ass)}</h1><div class="meta"><div class="de"><b>Você</b><span>${esc(S.email)}</span></div><span>${hora(m.t)}</span></div><p style="font-family:var(--mono);font-size:13px;color:var(--suave)">Para: ${esc(m.para.join(', '))}${m.cc.length?'<br>Cc: '+esc(m.cc.join(', ')):''}${m.cco.length?'<br>Cco: '+esc(m.cco.join(', ')):''}${m.anexos.length?'<br>Anexo: '+esc(m.anexos.join(', ')):''}</p><div class="corpo" style="white-space:pre-wrap">${esc(m.corpo)}</div>`;return}
+ let corpo='';if(m.tipo==='tarefa')corpo=T.find(k=>k.id===m.task).corpo();else corpo=m.html;
+ const k=m.tipo==='tarefa'?T.find(x=>x.id===m.task):null;
+ const acoes=m.tipo==='tarefa'&&!S.done[m.task]?`<div class="acoes"><button id="aresp">Responder</button><button id="aenc">Encaminhar</button>${k.golpe?'<button id="agolpe" class="lar">Denunciar golpe</button>':''}</div>`:'';
+ $('#ler').innerHTML=`<h1>${esc(m.ass)}</h1><div class="meta"><div class="de"><b>${esc(m.de[0])}</b><span>${esc(m.de[1])}</span></div><span>${hora(m.t)}</span></div>${acoes}<div class="corpo">${corpo}</div>`;
+ if($('#aresp'))$('#aresp').onclick=()=>{if(k.golpe){erroGolpe('Responder a um golpe confirma que o seu e-mail existe. Não responda!');return}redigir('resposta',m)};
+ if($('#aenc'))$('#aenc').onclick=()=>{if(k.golpe){erroGolpe('Encaminhar um golpe espalha o problema. Use Denunciar golpe.');return}redigir('encaminhar',m)};
+ if($('#agolpe'))$('#agolpe').onclick=()=>{S.done.t5=true;S.inbox.unshift(novaMsg({tipo:'ok',de:['Equipe de TI','ti@'+DOM],ass:'Golpe denunciado',prev:'Você agiu certo.',html:`<div class="retorno ok">${RET.ok.t5}</div><p>O e-mail tinha 4 sinais de golpe: remetente de fora da empresa, pressa (“1 hora”), pedido de senha e link estranho.</p><p>Equipe de TI</p>`}));proximaTarefa()};
+ if($('#lgolpe'))$('#lgolpe').onclick=()=>erroGolpe('Esse link levaria para um site falso que rouba senhas. Nunca clique em link de e-mail suspeito.')}
+function erroGolpe(t){S.dev.t5=(S.dev.t5||0)+1;salva();som([200,150]);abre(`<div class="jt">Cuidado: isso é golpe</div><div class="jc"><p>${esc(t)}</p><p>Olhe os sinais: o remetente não é da empresa, tem pressa, pede senha e tem link estranho. O certo é clicar em <b>Denunciar golpe</b>.</p></div><div class="jr"><button class="prim" id="jok">Entendi</button></div>`);$('#jok').onclick=fecha}
+function proximaTarefa(){salva();aviso('Tarefa concluída!');som([523,659,784]);const i=T.findIndex(k=>!S.done[k.id]);if(i<0){tudo();setTimeout(relatorio,900);return}setTimeout(()=>{chegaTarefa(i);aviso('Novo e-mail: '+T[i].ass);som();tudo()},1300);tudo()}
+
+// ---------- redigir ----------
+let R=null;
+function redigir(modo,ref){const k=T[S.atual];R={modo,ref:ref?ref.id:null,task:ref&&ref.task?ref.task:k.id,anexos:[],colou:false};
+ $('#rtit').textContent=modo==='resposta'?'Responder':modo==='encaminhar'?'Encaminhar':'Nova mensagem';
+ $('#fpara').value=modo==='resposta'?ref.de[1]:'';$('#fcc').value='';$('#fcco').value='';$('#lcc').hidden=$('#lcco').hidden=true;
+ $('#fass').value=modo==='resposta'?'Re: '+ref.ass:modo==='encaminhar'?'Enc: '+ref.ass:'';
+ const tk=T.find(x=>x.id===R.task);$('#fcorpo').value=modo==='resposta'&&tk&&tk.rascunho?tk.rascunho:'';
+ const rascunho=S.rasc&&S.rasc[R.task+modo];if(rascunho){$('#fpara').value=rascunho.para;$('#fcc').value=rascunho.cc;$('#fcco').value=rascunho.cco;$('#fass').value=rascunho.ass;$('#fcorpo').value=rascunho.corpo;R.anexos=rascunho.anexos||[];if(rascunho.cc||rascunho.cco)$('#lcc').hidden=$('#lcco').hidden=false}
+ $('#forig').hidden=!ref;if(ref){$('#forig').innerHTML='<b>Mensagem original</b> de '+esc(ref.de[0])+': '+esc(T.find(x=>x.id===ref.task)?T.find(x=>x.id===ref.task).ass:ref.ass)}
+ anx();$('#red').classList.add('on');(modo==='resposta'?$('#fcorpo'):$('#fpara')).focus()}
+function anx(){$('#fanx').innerHTML=R.anexos.map((a,i)=>`<span>${esc(a)}<button data-i="${i}" aria-label="Tirar anexo">✕</button></span>`).join('');$$('#fanx button').forEach(b=>b.onclick=()=>{R.anexos.splice(+b.dataset.i,1);anx()})}
+$('#bcc').onclick=()=>{$('#lcc').hidden=$('#lcco').hidden=false;$('#fcc').focus()};
+$('#rx').onclick=()=>{$('#red').classList.remove('on');R=null};
+$('#fcorpo').addEventListener('paste',()=>{if(R)R.colou=true});
+['#fpara','#fcc','#fcco','#fass','#fcorpo'].forEach(s=>$(s).addEventListener('keydown',e=>{if(!S)return;if(e.key.length===1)S.teclas++;if(e.key==='Backspace')S.apagou++;if(e.key==='Enter'&&e.ctrlKey){e.preventDefault();enviar()}}));
+$('#benv').onclick=()=>enviar();
+function enviar(){if(!R)return;const m={id:'s'+Date.now(),t:Date.now(),modo:R.modo,task:R.task,para:lista($('#fpara').value),cc:lista($('#fcc').value),cco:lista($('#fcco').value),ass:$('#fass').value.trim(),corpo:$('#fcorpo').value,anexos:R.anexos.slice(),colou:R.colou};
+ if(!m.para.length){aviso('Coloque pelo menos um endereço no Para.');$('#fpara').focus();return}
+ const ruim=[...m.para,...m.cc,...m.cco].find(e=>!/^[^@\s]+@[^@\s]+\.[a-z]{2,}$/.test(e));if(ruim){aviso('Endereço com erro: '+ruim);return}
+ if(!m.ass){aviso('O e-mail está sem assunto.');$('#fass').focus();return}
+ S.sent.push(m);$('#red').classList.remove('on');
+ const k=T.find(x=>x.id===m.task);const ativo=T[S.atual];
+ if(!k||S.done[k.id]||k.golpe||k.id!==ativo.id){salva();aviso('E-mail enviado.');tudo();return}
+ const f=[];k.checa(m,f);const dono=P[k.quem];
+ if(!f.length){S.done[k.id]=true;m.ok=true;if(S.rasc)delete S.rasc[k.id+R.modo];S.inbox.unshift(novaMsg({tipo:'ok',de:dono,ass:'Re: '+m.ass.replace(/^(re|enc):\s*/i,''),prev:RET.ok[k.id],html:`<div class="retorno ok">${RET.ok[k.id]}</div><p>${esc(dono[0].split(' ')[0])}</p>`}));R=null;proximaTarefa()}
+ else{S.dev[k.id]=(S.dev[k.id]||0)+1;S.rasc=S.rasc||{};S.rasc[k.id+R.modo]={para:$('#fpara').value,cc:$('#fcc').value,cco:$('#fcco').value,ass:$('#fass').value,corpo:$('#fcorpo').value,anexos:R.anexos.slice()};
+  const msg=novaMsg({tipo:'dev',task:k.id,de:dono,ass:'Faltou algo: '+m.ass.replace(/^(re|enc):\s*/i,''),prev:f[0],modo:R.modo,html:''});
+  msg.html=`<div class="retorno dv">Recebi, mas ainda não está certo:<ul>${f.map(x=>'<li>'+esc(x)+'</li>').join('')}</ul></div><p>Arrume e mande de novo. O que você escreveu ficou guardado.</p><div class="acoes"><button class="prim" data-fix="${k.id}">Corrigir e reenviar</button></div><p>${esc(dono[0].split(' ')[0])}</p>`;
+  S.inbox.unshift(msg);S.sel=msg.id;msg.lida=true;S.pasta='entrada';R=null;salva();som([300,220]);aviso('Chegou uma resposta: faltou algo.');tudo()}}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-fix]');if(!b)return;const k=T.find(x=>x.id===b.dataset.fix);const orig=S.inbox.find(x=>x.tipo==='tarefa'&&x.task===k.id);const dv=S.inbox.find(x=>x.id===S.sel);const modo=dv&&dv.modo?dv.modo:(['t2','t8'].includes(k.id)?'novo':k.id==='t7'?'encaminhar':'resposta');redigir(modo,modo==='novo'?null:orig);if(modo==='novo')R.task=k.id});
+
+// ---------- anexar (mini Explorador) ----------
+const DISCO={'Documentos':{'Estoque':{'relatorio-estoque-novembro.xlsx':0,'relatorio-estoque-outubro.xlsx':0},'RH':{'atestado-ana.pdf':0,'ficha-cadastro.docx':0},'curriculo.docx':0},'Downloads':{'boleto.pdf':0,'manual-impressora.pdf':0,'fotos-festa.zip':0},'Imagens':{'logo-fabrica.png':0,'foto-equipe.jpg':0},'Área de Trabalho':{'atalho-sistema.url':0}};
+$('#banx').onclick=()=>{let cam=['Documentos'],sel=null;
+ const pega=c=>c.reduce((p,k)=>p[k],DISCO);
+ abre(`<div class="jt">Abrir arquivo para anexar</div><div class="jc"><div class="exp"><div class="cam" id="xc"></div><div class="nav">${Object.keys(DISCO).map(k=>`<button data-r="${k}">${k}</button>`).join('')}</div><div class="arqs" id="xa"></div></div><p style="font-size:13px;color:var(--suave);margin:8px 0 0">Dois cliques numa pasta para entrar. Clique no arquivo e depois em Abrir.</p></div><div class="jr"><button id="xv">Voltar uma pasta</button><button id="xcan">Cancelar</button><button class="prim" id="xok" disabled>Abrir</button></div>`);
+ const mostra=()=>{$('#xc').textContent='Este Computador › '+cam.join(' › ');$$('.exp .nav button').forEach(b=>b.classList.toggle('on',b.dataset.r===cam[0]));const p=pega(cam);
+  $('#xa').innerHTML=Object.keys(p).sort((a,b)=>(p[a]===0)-(p[b]===0)).map(n=>`<div data-n="${esc(n)}" data-p="${p[n]!==0?1:0}">${p[n]!==0?'<svg class="i" viewBox="0 0 24 24" fill="#E8B23A"><path d="M3 6.5A1.5 1.5 0 0 1 4.5 5H9l2 2.5h8.5A1.5 1.5 0 0 1 21 9v9.5a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 18.5z"/></svg>':'<svg class="i" viewBox="0 0 24 24" fill="none" stroke="#2549A5" stroke-width="2"><path d="M6 2.5h8l5 5v13a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1v-17a1 1 0 0 1 1-1z"/></svg>'} ${esc(n)}</div>`).join('')||'<div>Pasta vazia</div>';
+  $$('#xa div[data-n]').forEach(d=>{d.onclick=()=>{if(d.dataset.p==='1')return;sel=d.dataset.n;$$('#xa div').forEach(x=>x.classList.toggle('sel',x===d));$('#xok').disabled=false};d.ondblclick=()=>{if(d.dataset.p==='1'){cam=[...cam,d.dataset.n];sel=null;$('#xok').disabled=true;mostra()}else $('#xok').click()}})};
+ $$('.exp .nav button').forEach(b=>b.onclick=()=>{cam=[b.dataset.r];mostra()});$('#xv').onclick=()=>{if(cam.length>1){cam.pop();mostra()}};$('#xcan').onclick=fecha;
+ $('#xok').onclick=()=>{if(sel&&!R.anexos.includes(sel))R.anexos.push(sel);fecha();anx()};mostra()};
+
+// ---------- janelas ----------
+function abre(h){$('#jan').innerHTML=h;$('#veu').classList.add('on')}
+function fecha(){$('#veu').classList.remove('on')}
+$$('.pasta').forEach(b=>b.onclick=()=>{S.pasta=b.dataset.p;S.sel=null;salva();tudo()});
+$('#bnovo').onclick=()=>redigir('novo',null);
+
+// ---------- relatório e PDF ----------
+function nota(){return Math.round(T.reduce((a,k)=>a+(S.done[k.id]?Math.max(40,100-20*(S.dev[k.id]||0)):0),0)/T.length)}
+function relatorio(){const n=feito();const min=Math.max(1,Math.round(((S.fim||Date.now())-S.t0)/60000));if(n>=T.length&&!S.fim){S.fim=Date.now();salva()}
+ abre(`<div class="jt">Relatório da prática<button id="jx" style="border:0;background:transparent">✕</button></div><div class="jc rel"><p style="margin:0">${esc(S.nome)}, turma da ${S.turma.toLowerCase()}</p>
+ <p class="nota">${nota()}%</p><p style="margin-top:-6px;color:var(--suave)">Aproveitamento: cada devolução tira 20 pontos da tarefa.</p>
+ <table><tr><th>Tarefa</th><th>Situação</th><th>Devoluções</th></tr>${T.map((k,i)=>`<tr><td>${i+1}. ${esc(k.ass)}</td><td>${S.done[k.id]?'Concluída':'Pendente'}</td><td>${S.dev[k.id]||0}</td></tr>`).join('')}</table>
+ <p style="color:var(--suave);font-size:13px">${min} minutos, ${S.teclas} teclas digitadas e ${S.apagou} correções com Backspace.</p>
+ ${n<T.length?'<p><b>Faltam '+(T.length-n)+' tarefas.</b> O PDF já pode ser salvo, mas vai mostrar as pendentes.</p>':''}
+ <p style="font-size:13px;color:var(--suave)">Para entregar: clique em <b>Salvar em PDF</b> e, em Destino, escolha <b>Salvar como PDF</b>.</p></div>
+ <div class="jr"><button id="jrec">Recomeçar</button><button class="prim" id="jpdf">Salvar em PDF</button></div>`);
+ $('#jx').onclick=fecha;$('#jrec').onclick=()=>{if(confirm('Apagar tudo e começar de novo?')){localStorage.removeItem('webmail-pratica');location.reload()}};
+ $('#jpdf').onclick=()=>{folha();const t=document.title;document.title='Pratica de e-mail - '+S.nome;print();setTimeout(()=>document.title=t,800)}}
+function folha(){const d=new Date(S.fim||Date.now());const min=Math.max(1,Math.round(((S.fim||Date.now())-S.t0)/60000));const env=S.sent.filter(m=>m.ok);
+ $('#folha').innerHTML=`<div class="fcab"><img src="assets/senai-azul.png" alt=""><div><b>P. de Aprendizagem B. em Assistente de Gestão Industrial</b><span>Informática Básica, SENAI-DF</span></div></div>
+ <h1>Prática de e-mail: relatório</h1><p class="sub">Webmail Fábrica Escola. Acentos, símbolos, atalhos, anexo, Cc, Cco, encaminhar e golpe.</p>
+ <table class="dados"><tr><th>Aprendiz</th><td>${esc(S.nome)}</td><th>Turma</th><td>${S.turma==='Manhã'?'APB.035.008, manhã':'APB.035.009, tarde'}</td></tr><tr><th>E-mail usado</th><td>${esc(S.email)}</td><th>Data</th><td>${d.toLocaleDateString('pt-BR')}, ${min} min</td></tr><tr><th>Aproveitamento</th><td>${nota()}%</td><th>Digitação</th><td>${S.teclas} teclas, ${S.apagou} correções</td></tr></table>
+ <table><thead><tr><th>Tarefa</th><th>O que praticou</th><th>Situação</th><th>Devoluções</th></tr></thead><tbody>${T.map((k,i)=>`<tr><td>${i+1}. ${esc(k.ass)}</td><td>${esc(k.pratica)}</td><td>${S.done[k.id]?'Concluída':'Pendente'}</td><td>${S.dev[k.id]||0}</td></tr>`).join('')}</tbody></table>
+ <h2>E-mails aprovados</h2>${env.map(m=>`<div class="em"><div class="h">Para: ${esc(m.para.join(', '))}${m.cc.length?' | Cc: '+esc(m.cc.join(', ')):''}${m.cco.length?' | Cco: '+esc(m.cco.join(', ')):''}${m.anexos.length?' | Anexo: '+esc(m.anexos.join(', ')):''}<br>Assunto: ${esc(m.ass)}</div><div class="b">${esc(m.corpo.trim())}</div></div>`).join('')||'<p>Nenhum e-mail aprovado ainda.</p>'}`}
+$('#brel').onclick=()=>{if(S)relatorio()};
+
+// ---------- início ----------
+if(!S)login();else tudo();
+}
+</script>
+</body>
+</html>
