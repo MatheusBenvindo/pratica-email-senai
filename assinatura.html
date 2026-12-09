@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Assinatura de e-mail do estudante - Aprendizagem SENAI-DF</title>
+<meta name="description" content="Monte a sua assinatura de e-mail de estudante da aprendizagem SENAI-DF e copie para o Gmail.">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="icon" href="assets/icone-estudante.png">
+<style>
+:root{--fundo:#E9EDF2;--painel:#FDFEFE;--linha:#D3DAE3;--tinta:#18212F;--suave:#566173;--azul:#2549A5;--lar:#E84910}
+*{box-sizing:border-box}
+body{margin:0;background:var(--fundo);color:var(--tinta);font:15px/1.5 "IBM Plex Sans","Segoe UI",system-ui,sans-serif}
+.topo{height:56px;background:#14213D;color:#E8EDF5;display:flex;align-items:center;gap:16px;padding:0 18px}
+.topo img{height:24px}.topo span{font-weight:600;padding-left:16px;border-left:1px solid #34456B}
+.topo a{margin-left:auto;color:#C8D3E6;font-size:14px}
+main{max-width:980px;margin:0 auto;padding:28px 20px 60px;display:grid;grid-template-columns:320px 1fr;gap:24px}
+h1{grid-column:1/-1;margin:0;font-size:26px}
+.sub{grid-column:1/-1;margin:-14px 0 0;color:var(--suave);max-width:680px}
+.caixa{background:var(--painel);border:1px solid var(--linha);border-radius:8px;padding:18px}
+label{display:block;font-weight:600;margin:12px 0 4px}label:first-child{margin-top:0}
+input,select{width:100%;font:inherit;border:1px solid var(--linha);border-radius:6px;padding:8px 10px;background:#fff}
+.dica{font-size:13px;color:var(--suave);margin:4px 0 0}
+.tipo{display:flex;gap:8px;margin-top:6px}
+.tipo button,.bt{font:inherit;font-weight:600;border:1px solid var(--linha);background:#fff;border-radius:6px;padding:7px 14px;cursor:pointer}
+.tipo button.on{background:var(--azul);border-color:var(--azul);color:#F8FAFC}
+.bt.prim{background:var(--lar);border-color:var(--lar);color:#FFF8F4;padding:10px 18px}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--lar);outline-offset:1px}
+.email{border:1px solid var(--linha);border-radius:8px;background:#fff;overflow:hidden}
+.email .h{background:#F1F4F8;border-bottom:1px solid var(--linha);padding:8px 14px;font-size:13px;color:var(--suave)}
+.email .c{padding:16px 18px;font-size:14px}
+.email .c p{margin:0 0 10px}
+#ass{margin-top:16px;padding-top:4px}
+.ok{color:#1E6B3A;font-weight:600;min-height:22px;margin-top:8px}
+ol{margin:6px 0 0;padding-left:20px}ol li{margin:4px 0}
+@media (max-width:820px){main{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header class="topo"><img src="assets/senai-branco.png" alt="SENAI"><span>Assinatura de e-mail do estudante</span><a href="./">Voltar ao Webmail</a></header>
+<main>
+<h1>Monte a sua assinatura</h1>
+<p class="sub">Uma assinatura de estudante: mostra quem você é e o seu curso, sem parecer assinatura de funcionário. Preencha, confira na prévia e copie para o Gmail.</p>
+<div class="caixa">
+ <label for="nm">Seu nome e sobrenome</label><input id="nm" maxlength="50" placeholder="Ana Souza" autocomplete="off">
+ <label for="tu">Sua turma</label><select id="tu"><option value="APB.035.008 (manhã)">APB.035.008, manhã</option><option value="APB.035.009 (tarde)">APB.035.009, tarde</option><option value="">Não mostrar a turma</option></select>
+ <label for="te">Telefone (opcional)</label><input id="te" maxlength="20" placeholder="(61) 9 0000-0000" inputmode="tel" autocomplete="off">
+ <p class="dica">Se não quiser mostrar o seu número, deixe em branco.</p>
+ <label>Modelo</label><div class="tipo"><button class="on" data-t="c">Completo</button><button data-t="r">Curto</button></div>
+</div>
+<div>
+ <div class="email"><div class="h">Prévia de como chega o e-mail</div><div class="c"><p>Bom dia, Carla.</p><p>Segue em anexo o documento solicitado.</p><p>Atenciosamente,</p><div id="ass"></div></div></div>
+ <p style="margin:16px 0 0"><button class="bt prim" id="cp">Copiar assinatura</button></p>
+ <p class="ok" id="ok" role="status"></p>
+ <div class="caixa" style="margin-top:8px"><b>Como colocar no Gmail</b>
+ <ol><li>Clique em <b>Copiar assinatura</b>, aqui em cima.</li><li>No Gmail: <b>engrenagem › Ver todas as configurações</b>.</li><li>Na aba <b>Geral</b>, desça até <b>Assinatura</b> e clique em <b>Criar nova</b>. Dê o nome “Estudante”.</li><li>Clique na caixa da assinatura e aperte <b>Ctrl+V</b>.</li><li>Em <b>Para novos e-mails</b>, escolha “Estudante”.</li><li>Lá embaixo, clique em <b>Salvar alterações</b>.</li></ol></div>
+</div>
+</main>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ICONE=new URL('assets/icone-estudante.png',location.href).href;
+let tipo='c';
+function monta(){const nome=$('#nm').value.trim().replace(/\s+/g,' ')||'Seu Nome';const tu=$('#tu').value;const te=$('#te').value.trim();
+ const F='font-family:Arial,Helvetica,sans-serif;';
+ const linhas=tipo==='c'
+  ?`<b style="${F}font-size:15px;color:#18212F">${esc(nome)}</b><br><span style="${F}font-size:13px;color:#2549A5;font-weight:bold">Estudante | Jovem Aprendiz</span><br><span style="${F}font-size:13px;color:#18212F">Assistente de Gestão Industrial – Aprendizagem SENAI-DF</span><br><span style="${F}font-size:13px;color:#18212F">Unidade SENAI SIG, Brasília-DF</span>${tu||te?`<br><span style="${F}font-size:12px;color:#566173">${[tu?'Turma '+esc(tu):'',esc(te)].filter(Boolean).join(' &nbsp;|&nbsp; ')}</span>`:''}`
+  :`<b style="${F}font-size:15px;color:#18212F">${esc(nome)}</b><br><span style="${F}font-size:13px;color:#2549A5;font-weight:bold">Estudante</span><span style="${F}font-size:13px;color:#18212F"> – Aprendizagem SENAI SIG</span>`;
+ const tam=tipo==='c'?48:40;
+ $('#ass').innerHTML=`<table cellpadding="0" cellspacing="0" border="0" style="border-collapse:collapse"><tr><td style="padding:0 12px 0 0;vertical-align:top"><img src="${ICONE}" width="${tam}" height="${tam}" alt="Estudante" style="display:block;border:0;width:${tam}px;height:${tam}px"></td><td style="padding:0 0 0 12px;border-left:2px solid #E84910;vertical-align:top;line-height:1.45">${linhas}</td></tr></table>`}
+['#nm','#tu','#te'].forEach(s=>$(s).addEventListener('input',monta));
+document.querySelectorAll('.tipo button').forEach(b=>b.onclick=()=>{tipo=b.dataset.t;document.querySelectorAll('.tipo button').forEach(x=>x.classList.toggle('on',x===b));monta()});
+$('#cp').onclick=async()=>{if(!$('#nm').value.trim()){$('#ok').style.color='#A52A1C';$('#ok').textContent='Escreva o seu nome antes de copiar.';$('#nm').focus();return}
+ const html=$('#ass').innerHTML,txt=$('#ass').innerText;
+ try{await navigator.clipboard.write([new ClipboardItem({'text/html':new Blob([html],{type:'text/html'}),'text/plain':new Blob([txt],{type:'text/plain'})})])}
+ catch(e){const r=document.createRange();r.selectNodeContents($('#ass'));const s=getSelection();s.removeAllRanges();s.addRange(r);document.execCommand('copy');s.removeAllRanges()}
+ $('#ok').style.color='';$('#ok').textContent='Copiada! Agora cole no Gmail com Ctrl+V.'};
+monta();
+}
+</script>
+</body>
+</html>
