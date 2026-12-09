@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>E-mails prontos do estudante - Aprendizagem SENAI SIG / Correios</title>
+<meta name="description" content="Modelos de e-mail para estudantes da aprendizagem: justificativa de falta com atestado, aviso de atraso, pedido de declaração e envio de atividade. Abre pronto no Gmail ou no Outlook.">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;600;700&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet">
+<link rel="icon" href="assets/icone-estudante.png">
+<style>
+:root{--fundo:#E9EDF2;--painel:#FDFEFE;--linha:#D3DAE3;--tinta:#18212F;--suave:#566173;--azul:#2549A5;--azulc:#DCE6F7;--lar:#E84910}
+*{box-sizing:border-box}
+body{margin:0;background:var(--fundo);color:var(--tinta);font:15px/1.5 "IBM Plex Sans","Segoe UI",system-ui,sans-serif}
+.topo{height:56px;background:#14213D;color:#E8EDF5;display:flex;align-items:center;gap:16px;padding:0 18px}
+.topo img{height:24px}.topo span{font-weight:600;padding-left:16px;border-left:1px solid #34456B}
+.topo nav{margin-left:auto;display:flex;gap:16px}.topo a{color:#C8D3E6;font-size:14px}
+main{max-width:1060px;margin:0 auto;padding:28px 20px 60px}
+h1{margin:0;font-size:26px}
+.sub{margin:4px 0 20px;color:var(--suave);max-width:720px}
+.grade{display:grid;grid-template-columns:340px 1fr;gap:24px}
+.caixa{background:var(--painel);border:1px solid var(--linha);border-radius:8px;padding:18px}
+.modelos{display:flex;flex-direction:column;gap:6px;margin-bottom:16px}
+.modelos button{text-align:left;font:inherit;border:1px solid var(--linha);background:#fff;border-radius:6px;padding:9px 12px;cursor:pointer}
+.modelos button b{display:block}.modelos button small{color:var(--suave)}
+.modelos button.on{border-color:var(--azul);background:var(--azulc);box-shadow:inset 4px 0 0 var(--azul)}
+label{display:block;font-weight:600;margin:12px 0 4px}
+input,select{width:100%;font:inherit;border:1px solid var(--linha);border-radius:6px;padding:8px 10px;background:#fff}
+input.mono{font-family:"IBM Plex Mono",monospace;font-size:13.5px}
+.dica{font-size:13px;color:var(--suave);margin:4px 0 0}
+.chk{display:flex;gap:8px;align-items:flex-start;font-weight:400;margin-top:14px}.chk input{width:auto;margin-top:4px}
+.email{border:1px solid var(--linha);border-radius:8px;background:#fff;overflow:hidden}
+.email .linha{display:flex;gap:10px;border-bottom:1px solid var(--linha);padding:8px 14px;font-size:14px}
+.email .linha span{color:var(--suave);width:62px;flex:none}
+.email .linha b{font-weight:600;word-break:break-word}
+.email pre{margin:0;padding:14px 16px;font:15px/1.55 "IBM Plex Sans",sans-serif;white-space:pre-wrap}
+.anexo{margin:0 16px 14px;border:1px dashed var(--lar);border-radius:6px;padding:8px 12px;font-size:14px;color:#8E2C08;background:#FFF4EE}
+.acoes{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.bt{font:inherit;font-weight:600;border:1px solid var(--linha);background:#fff;border-radius:6px;padding:9px 16px;cursor:pointer;color:var(--tinta);text-decoration:none;display:inline-block}
+.bt.prim{background:var(--lar);border-color:var(--lar);color:#FFF8F4}
+.bt.azul{background:var(--azul);border-color:var(--azul);color:#F8FAFC}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--lar);outline-offset:1px}
+.ok{color:#1E6B3A;font-weight:600;min-height:22px;margin-top:8px}
+.gm{margin-top:20px}.gm ol{margin:6px 0 0;padding-left:20px}.gm li{margin:3px 0}
+@media (max-width:860px){.grade{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header class="topo"><img src="assets/senai-branco.png" alt="SENAI"><span>E-mails prontos do estudante</span><nav><a href="assinatura.html">Minha assinatura</a><a href="./">Webmail de prática</a></nav></header>
+<main>
+<h1>E-mails prontos para o dia a dia</h1>
+<p class="sub">Escolha o modelo, preencha o que pedir e clique em <b>Abrir no Gmail</b>. O e-mail já abre escrito, com o assunto certo. Confira, anexe o arquivo quando precisar e envie. Seus dados ficam só neste computador.</p>
+<div class="grade">
+<div class="caixa">
+ <div class="modelos" id="mods"></div>
+ <label for="para">E-mail de quem vai receber</label><input id="para" class="mono" placeholder="nome@empresa.com.br" autocomplete="off" spellcheck="false">
+ <label for="quem">Nome de quem vai receber</label><input id="quem" placeholder="Ex.: Carla" autocomplete="off">
+ <label for="nome">Seu nome e sobrenome</label><input id="nome" placeholder="Ana Souza" autocomplete="off">
+ <label for="tur">Sua turma</label><select id="tur"><option>APB.035.008, manhã</option><option>APB.035.009, tarde</option></select>
+ <div id="extras"></div>
+ <label class="chk"><input type="checkbox" id="assin"> <span>Colocar meu nome e turma no final. Deixe desmarcado se já tem a assinatura no Gmail.</span></label>
+</div>
+<div>
+ <div class="email"><div class="linha"><span>Para</span><b id="vpara"></b></div><div class="linha"><span>Assunto</span><b id="vass"></b></div><pre id="vcorpo"></pre><div class="anexo" id="vanx" hidden></div></div>
+ <div class="acoes"><a class="bt prim" id="bgm" target="_blank" rel="noopener">Abrir no Gmail</a><a class="bt azul" id="bol" target="_blank" rel="noopener">Abrir no Outlook</a><a class="bt" id="bmail">Abrir no programa de e-mail</a><button class="bt" id="bcp">Copiar o texto</button></div>
+ <p class="ok" id="ok" role="status"></p>
+ <div class="caixa gm"><b>Quer guardar um modelo dentro do próprio Gmail?</b>
+ <ol><li>Engrenagem › <b>Ver todas as configurações</b> › aba <b>Avançado</b> › <b>Modelos: Ativar</b> › <b>Salvar alterações</b>.</li>
+ <li>Escreva um e-mail novo com o texto que você usa sempre.</li>
+ <li>Nos <b>três pontinhos</b>, embaixo do e-mail › <b>Modelos</b> › <b>Salvar rascunho como modelo</b> › <b>Salvar como novo modelo</b>.</li>
+ <li>Para usar depois: <b>Escrever</b> › três pontinhos › <b>Modelos</b> › clique no modelo. O texto entra sozinho.</li></ol>
+ <p class="dica">No Outlook: ao escrever um e-mail, procure <b>Meus modelos</b> (no menu Inserir ou nos três pontinhos).</p></div>
+</div>
+</div>
+</main>
+<script>
+{
+const $=s=>document.querySelector(s);
+const hoje=new Date();const iso=d=>new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,10);const br=v=>{if(!v)return'[data]';const [a,m,d]=v.split('-');return d+'/'+m+'/'+a};
+const M=[
+ {id:'atestado',t:'Justificativa de falta com atestado',s:'Faltou por saúde e tem atestado',
+  campos:[['data','Dia em que você faltou','date']],anexo:'Anexe a foto ou o PDF do atestado antes de enviar.',
+  ass:v=>`Justificativa de falta com atestado – ${v.nome} – ${br(v.data)}`,
+  corpo:v=>`Informo que não pude comparecer à aula do dia ${br(v.data)} por motivo de saúde.\n\nSegue em anexo o atestado médico para justificar a falta.\n\nFico à disposição para qualquer dúvida.`},
+ {id:'falta',t:'Justificativa de falta sem atestado',s:'Faltou por outro motivo',
+  campos:[['data','Dia em que você faltou','date'],['motivo','Motivo (curto)','text','um compromisso familiar']],
+  ass:v=>`Justificativa de falta – ${v.nome} – ${br(v.data)}`,
+  corpo:v=>`Informo que não pude comparecer à aula do dia ${br(v.data)} por ${v.motivo||'[motivo]'}.\n\nPeço desculpas pelo ocorrido e me coloco à disposição para repor as atividades.`},
+ {id:'atraso',t:'Aviso de atraso',s:'Vai chegar depois do horário',
+  campos:[['hora','Horário que você deve chegar','time'],['motivo','Motivo (curto)','text','um problema no transporte']],
+  ass:v=>`Aviso de atraso – ${v.nome} – ${br(iso(hoje))}`,
+  corpo:v=>`Informo que hoje vou chegar atrasado(a), por volta das ${v.hora||'[horário]'}, por causa de ${v.motivo||'[motivo]'}.\n\nPeço desculpas pelo transtorno.`},
+ {id:'saida',t:'Pedido para sair mais cedo',s:'Precisa sair antes do fim da aula',
+  campos:[['data','Dia','date'],['hora','Horário de saída','time'],['motivo','Motivo (curto)','text','uma consulta médica']],anexo:'Se tiver comprovante (consulta, exame), anexe.',
+  ass:v=>`Pedido de saída antecipada – ${v.nome} – ${br(v.data)}`,
+  corpo:v=>`Peço autorização para sair às ${v.hora||'[horário]'} no dia ${br(v.data)}, por causa de ${v.motivo||'[motivo]'}.\n\nAguardo a sua confirmação.`},
+ {id:'declaracao',t:'Pedido de declaração',s:'Declaração de matrícula ou frequência',
+  campos:[['tipo','Que declaração?','select',['de matrícula','de frequência','de conclusão']],['para_que','Para que você precisa','text','apresentar no trabalho']],
+  ass:v=>`Pedido de declaração ${v.tipo} – ${v.nome}`,
+  corpo:v=>`Gostaria de solicitar uma declaração ${v.tipo} no curso de Aprendizagem em Assistente de Gestão Industrial, para ${v.para_que||'[finalidade]'}.\n\nPodem me informar o prazo e como retirar?`},
+ {id:'atividade',t:'Envio de atividade',s:'Entregar um trabalho por e-mail',
+  campos:[['ativ','Nome da atividade','text','Missão Arquivos']],anexo:'Anexe o arquivo da atividade antes de enviar.',
+  ass:v=>`Entrega da atividade ${v.ativ||'[atividade]'} – ${v.nome}`,
+  corpo:v=>`Segue em anexo a atividade ${v.ativ||'[atividade]'}.\n\nFico à disposição para qualquer ajuste.`}];
+let G={};try{G=JSON.parse(localStorage.getItem('aluno-modelos')||'{}')}catch(e){}
+const guarda=()=>{try{localStorage.setItem('aluno-modelos',JSON.stringify(G))}catch(e){}};
+let atual=M[0];
+$('#mods').innerHTML=M.map(m=>`<button data-id="${m.id}"><b>${m.t}</b><small>${m.s}</small></button>`).join('');
+document.querySelectorAll('#mods button').forEach(b=>b.onclick=()=>{atual=M.find(m=>m.id===b.dataset.id);campos();monta()});
+function campos(){document.querySelectorAll('#mods button').forEach(b=>b.classList.toggle('on',b.dataset.id===atual.id));
+ $('#extras').innerHTML=atual.campos.map(([k,l,t,ex])=>t==='select'?`<label for="x-${k}">${l}</label><select id="x-${k}" data-k="${k}">${ex.map(o=>`<option>${o}</option>`).join('')}</select>`:`<label for="x-${k}">${l}</label><input id="x-${k}" data-k="${k}" type="${t}" ${ex?`placeholder="Ex.: ${ex}"`:''} autocomplete="off">`).join('');
+ document.querySelectorAll('#extras [data-k]').forEach(i=>{if(i.type==='date')i.value=iso(hoje);i.addEventListener('input',monta)})}
+['#para','#quem','#nome','#tur','#assin'].forEach(s=>$(s).addEventListener('input',()=>{G.para=$('#para').value;G.quem=$('#quem').value;G.nome=$('#nome').value;G.tur=$('#tur').value;G.assin=$('#assin').checked;guarda();monta()}));
+$('#para').value=G.para||'';$('#quem').value=G.quem||'';$('#nome').value=G.nome||'';if(G.tur)$('#tur').value=G.tur;$('#assin').checked=!!G.assin;
+function dados(){const v={nome:$('#nome').value.trim()||'[seu nome]',tur:$('#tur').value};document.querySelectorAll('#extras [data-k]').forEach(i=>v[i.dataset.k]=i.value.trim());return v}
+function texto(){const v=dados();const h=new Date().getHours();const saud=(h<12?'Bom dia':h<18?'Boa tarde':'Boa noite')+($('#quem').value.trim()?', '+$('#quem').value.trim()+'.':'.');
+ let c=`${saud}\n\n${atual.corpo(v)}\n\nAtenciosamente,`;if($('#assin').checked)c+=`\n${v.nome}\nEstudante | Jovem Aprendiz – Turma ${v.tur}\nSENAI SIG / Correios`;return {para:$('#para').value.trim(),ass:atual.ass(v),corpo:c}}
+function monta(){const e=texto();$('#vpara').textContent=e.para||'(preencha o e-mail de quem vai receber)';$('#vass').textContent=e.ass;$('#vcorpo').textContent=e.corpo;
+ $('#vanx').hidden=!atual.anexo;$('#vanx').textContent=atual.anexo?'Lembrete: '+atual.anexo:'';
+ const q=encodeURIComponent;$('#bgm').href=`https://mail.google.com/mail/?view=cm&fs=1&to=${q(e.para)}&su=${q(e.ass)}&body=${q(e.corpo)}`;
+ $('#bol').href=`https://outlook.live.com/mail/0/deeplink/compose?to=${q(e.para)}&subject=${q(e.ass)}&body=${q(e.corpo)}`;
+ $('#bmail').href=`mailto:${encodeURIComponent(e.para).replace(/%40/g,'@')}?subject=${q(e.ass)}&body=${q(e.corpo)}`}
+$('#bcp').onclick=async()=>{const e=texto();const t=`Assunto: ${e.ass}\n\n${e.corpo}`;try{await navigator.clipboard.writeText(t)}catch(x){const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();document.execCommand('copy');a.remove()}$('#ok').textContent='Texto copiado. Cole no e-mail com Ctrl+V.'};
+campos();monta();
+}
+</script>
+</body>
+</html>
